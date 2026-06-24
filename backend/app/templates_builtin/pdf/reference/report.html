@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  PENQUILL — PDF TEMPLATE STARTER                            ║
+  ║                                                              ║
+  ║  HOW TO USE                                                  ║
+  ║  1. Edit this file and report.css to match your branding     ║
+  ║  2. Update manifest.yaml if you add custom fields            ║
+  ║  3. Zip all three files: zip my-template.zip *.html *.css manifest.yaml
+  ║  4. Upload via Settings → Report Templates → Upload          ║
+  ║                                                              ║
+  ║  TEMPLATE ENGINE: Jinja2                                     ║
+  ║  PDF RENDERER:    WeasyPrint (supports @page, running        ║
+  ║                   headers/footers, page counters)            ║
+  ║                                                              ║
+  ║  ALL AVAILABLE VARIABLES are documented in the DOCX          ║
+  ║  Reference Template (Settings → Report Templates →           ║
+  ║  Download Reference).                                        ║
+  ╚══════════════════════════════════════════════════════════════╝
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ project.name }} — Penetration Test Report</title>
+  <link rel="stylesheet" href="report.css" />
+</head>
+<body>
+
+<!--
+  ══════════════════════════════════════════════
+  HIDDEN STRINGS — picked up by @page CSS rules
+  for running headers and footers.
+  Do not remove these.
+  ══════════════════════════════════════════════
+-->
+<div class="doc-title-setter">{{ project.name }} — Penetration Test Report</div>
+<div class="footer-text-setter">{{ branding.footer_text or 'Confidential' }}</div>
+
+
+<!-- ══════════════════════════════════════════
+     COVER PAGE
+     Customize: change colours in report.css →
+     .cover { background: ... }
+══════════════════════════════════════════ -->
+<div class="cover">
+
+  <!-- Logo (set via Project → Edit → Branding) -->
+  {% if branding.logo %}
+  <img class="cover-logo" src="{{ branding.logo }}" alt="Logo" />
+  {% endif %}
+
+  <!-- Classification label e.g. CONFIDENTIAL (set via Branding → Classification) -->
+  <div class="cover-classification">{{ branding.classification or project.custom.classification or '' }}</div>
+
+  <div class="cover-body">
+    <h1 class="cover-title">Penetration Test Report</h1>
+    <h2 class="cover-subtitle">{{ project.name }}</h2>
+
+    <table class="cover-meta">
+      <tr><td>Client</td>       <td>{{ project.client_name or '—' }}</td></tr>
+      <tr><td>Prepared by</td>  <td>{{ branding.footer_text or 'Security Team' }}</td></tr>
+      {% if project.start_date %}
+      <tr><td>Test Period</td>  <td>{{ project.start_date }} – {{ project.end_date or 'Ongoing' }}</td></tr>
+      {% endif %}
+      {% if project.custom.reference_number %}
+      <tr><td>Reference</td>    <td>{{ project.custom.reference_number }}</td></tr>
+      {% endif %}
+      {% if project.custom.document_version %}
+      <tr><td>Version</td>      <td>{{ project.custom.document_version }}</td></tr>
+      {% endif %}
+      <tr><td>Report Date</td>  <td>{{ now }}</td></tr>
+      <tr><td>Status</td>       <td>{{ project.status | title }}</td></tr>
+    </table>
+  </div>
+
+  <!-- Cover footer bar -->
+  <div class="cover-footer">
+    {% if branding.classification or project.custom.classification %}
+    {{ branding.classification or project.custom.classification }}
+    {% endif %}
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     TABLE OF CONTENTS
+     WeasyPrint generates page numbers via CSS
+     leader() + target-counter().
+══════════════════════════════════════════ -->
+<div class="toc-page">
+  <h2 class="section-heading">Table of Contents</h2>
+  <ol class="toc">
+    <li><a href="#executive-summary">Executive Summary</a></li>
+    <li><a href="#scope">Scope &amp; Methodology</a></li>
+    <li><a href="#findings-summary">Findings Summary</a></li>
+    <li><a href="#findings-detail">Detailed Findings</a></li>
+    <li><a href="#appendix">Appendix</a></li>
+  </ol>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     1. EXECUTIVE SUMMARY
+══════════════════════════════════════════ -->
+<section id="executive-summary">
+  <h2 class="section-heading">1. Executive Summary</h2>
+
+  <!-- Severity count boxes — colours controlled by .sev-box.critical etc. in report.css -->
+  <div class="severity-counts">
+    <div class="sev-box critical">
+      <div class="sev-count">{{ counts.critical }}</div>
+      <div class="sev-label">Critical</div>
+    </div>
+    <div class="sev-box high">
+      <div class="sev-count">{{ counts.high }}</div>
+      <div class="sev-label">High</div>
+    </div>
+    <div class="sev-box medium">
+      <div class="sev-count">{{ counts.medium }}</div>
+      <div class="sev-label">Medium</div>
+    </div>
+    <div class="sev-box low">
+      <div class="sev-count">{{ counts.low }}</div>
+      <div class="sev-label">Low</div>
+    </div>
+    <div class="sev-box info">
+      <div class="sev-count">{{ counts.info }}</div>
+      <div class="sev-label">Info</div>
+    </div>
+  </div>
+
+  {% if project.executive_summary %}
+  <!--
+    | markdown  — converts markdown text to HTML.
+    The prose class adds comfortable line-height.
+  -->
+  <div class="prose">{{ project.executive_summary | markdown }}</div>
+  {% else %}
+  <p class="placeholder-text">No executive summary provided.</p>
+  {% endif %}
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     2. SCOPE & METHODOLOGY
+══════════════════════════════════════════ -->
+<section id="scope">
+  <h2 class="section-heading">2. Scope &amp; Methodology</h2>
+
+  {% if project.scope %}
+  <h3>Scope</h3>
+  <div class="prose">{{ project.scope | markdown }}</div>
+  {% endif %}
+
+  {% if project.methodology %}
+  <h3>Methodology</h3>
+  <div class="prose">{{ project.methodology | markdown }}</div>
+  {% endif %}
+
+  {% if not project.scope and not project.methodology %}
+  <p class="placeholder-text">No scope or methodology recorded.</p>
+  {% endif %}
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     3. FINDINGS SUMMARY TABLE
+══════════════════════════════════════════ -->
+<section id="findings-summary">
+  <h2 class="section-heading">3. Findings Summary</h2>
+
+  {% if findings %}
+  <table class="findings-table">
+    <thead>
+      <tr>
+        <th style="width:4%">#</th>
+        <th>Title</th>
+        <th style="width:13%">Severity</th>
+        <th style="width:9%">CVSS</th>
+        <th style="width:10%">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for finding in findings %}
+      <tr>
+        <td class="center">{{ loop.index }}</td>
+        <td>{{ finding.title }}</td>
+        <td class="center">
+          <!--
+            finding.severity_color — hex colour for this severity level.
+            finding.severity_label — capitalized label e.g. "Critical".
+          -->
+          <span class="severity-badge" style="background-color:{{ finding.severity_color }}">
+            {{ finding.severity_label }}
+          </span>
+        </td>
+        <td class="center">{{ finding.cvss_score or '—' }}</td>
+        <td class="center">{{ finding.status | title }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="placeholder-text">No findings recorded for this project.</p>
+  {% endif %}
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     4. DETAILED FINDINGS
+     Each finding is a "card" with a coloured
+     left border matching its severity.
+══════════════════════════════════════════ -->
+<section id="findings-detail">
+  <h2 class="section-heading">4. Detailed Findings</h2>
+
+  {% if findings %}
+  {% for finding in findings %}
+  <div class="finding-card">
+
+    <!-- Finding header — left border colour = severity colour -->
+    <div class="finding-header" style="border-left-color:{{ finding.severity_color }}">
+      <div class="finding-number">Finding {{ loop.index }} of {{ counts.total }}</div>
+      <h3 class="finding-title">{{ finding.title }}</h3>
+      <div class="finding-meta">
+        <span class="severity-badge" style="background-color:{{ finding.severity_color }}">
+          {{ finding.severity_label }}
+        </span>
+        {% if finding.cvss_score %}
+        <span class="cvss-score">CVSS&nbsp;{{ finding.cvss_score }}</span>
+        {% endif %}
+        <!--
+          Custom finding fields declared in manifest.yaml are accessed via finding.custom.<id>
+        -->
+        {% if finding.custom.owasp_category %}
+        <span class="meta-tag">{{ finding.custom.owasp_category }}</span>
+        {% endif %}
+        {% if finding.custom.cve_id %}
+        <span class="meta-tag">{{ finding.custom.cve_id }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Affected assets -->
+    {% if finding.affected_assets %}
+    <div class="finding-section">
+      <h4>Affected Assets</h4>
+      <ul class="asset-list">
+        {% for asset in finding.affected_assets %}
+        <li><code>{{ asset }}</code></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- Description -->
+    {% if finding.description %}
+    <div class="finding-section">
+      <h4>Description</h4>
+      <div class="prose">{{ finding.description | markdown }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Impact -->
+    {% if finding.impact %}
+    <div class="finding-section">
+      <h4>Impact</h4>
+      <div class="prose">{{ finding.impact | markdown }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Steps to reproduce -->
+    {% if finding.steps_to_reproduce %}
+    <div class="finding-section">
+      <h4>Steps to Reproduce</h4>
+      <div class="prose">{{ finding.steps_to_reproduce | markdown }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Screenshots / evidence -->
+    {% if finding.screenshots %}
+    <div class="finding-section">
+      <h4>Evidence</h4>
+      {% for screenshot in finding.screenshots %}
+      <figure class="screenshot">
+        <!--
+          screenshot.path   — filesystem path (for PDF: use base64 instead, see below)
+          screenshot.base64 — base64-encoded image data (use this for PDF export)
+          screenshot.caption — optional caption string
+        -->
+        {% if screenshot.base64 %}
+        <img src="data:image/png;base64,{{ screenshot.base64 }}" alt="{{ screenshot.caption or 'Screenshot' }}" />
+        {% else %}
+        <img src="{{ screenshot.path }}" alt="{{ screenshot.caption or 'Screenshot' }}" />
+        {% endif %}
+        {% if screenshot.caption %}
+        <figcaption>{{ screenshot.caption }}</figcaption>
+        {% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Recommendation — green background to stand out -->
+    {% if finding.recommendation %}
+    <div class="finding-section recommendation">
+      <h4>Recommendation</h4>
+      <div class="prose">{{ finding.recommendation | markdown }}</div>
+    </div>
+    {% endif %}
+
+    <!-- References -->
+    {% if finding.references %}
+    <div class="finding-section">
+      <h4>References</h4>
+      <div class="prose">{{ finding.references | markdown }}</div>
+    </div>
+    {% endif %}
+
+  </div><!-- /.finding-card -->
+  {% endfor %}
+  {% else %}
+  <p class="placeholder-text">No findings recorded for this project.</p>
+  {% endif %}
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     5. APPENDIX
+══════════════════════════════════════════ -->
+<section id="appendix">
+  <h2 class="section-heading">5. Appendix</h2>
+
+  <h3>Severity Rating Definitions</h3>
+  <table class="definitions-table">
+    <thead>
+      <tr><th>Severity</th><th>CVSS Range</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#dc2626">Critical</span></td>
+        <td>9.0 – 10.0</td>
+        <td>Immediate exploitation possible; severe business impact.</td>
+      </tr>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#ea580c">High</span></td>
+        <td>7.0 – 8.9</td>
+        <td>Significant risk; exploitation likely without remediation.</td>
+      </tr>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#ca8a04">Medium</span></td>
+        <td>4.0 – 6.9</td>
+        <td>Moderate risk; exploitation possible under certain conditions.</td>
+      </tr>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#16a34a">Low</span></td>
+        <td>0.1 – 3.9</td>
+        <td>Limited impact; exploitation difficult or requires local access.</td>
+      </tr>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#0284c7">Info</span></td>
+        <td>N/A</td>
+        <td>Informational; no direct risk but worth noting.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Document Control</h3>
+  <table class="definitions-table">
+    <thead>
+      <tr><th>Field</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Report Date</td>     <td>{{ now }}</td></tr>
+      <tr><td>Prepared By</td>    <td>{{ branding.footer_text or '—' }}</td></tr>
+      <tr><td>Total Findings</td> <td>{{ counts.total }}</td></tr>
+      {% if branding.classification or project.custom.classification %}
+      <tr><td>Classification</td> <td>{{ branding.classification or project.custom.classification }}</td></tr>
+      {% endif %}
+      {% if project.custom.document_version %}
+      <tr><td>Document Version</td><td>{{ project.custom.document_version }}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>

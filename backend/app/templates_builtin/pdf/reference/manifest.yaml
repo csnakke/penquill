@@ -1,0 +1,25 @@
+name: "Custom PDF Report"
+description: "Starter PDF template — edit report.html and report.css, then upload as a .zip"
+version: "1.0.0"
+format: "pdf"
+template_file: "report.html"
+
+custom_project_fields:
+  - id: document_version
+    label: "Document Version"
+    type: text
+    required: false
+  - id: reference_number
+    label: "Reference Number"
+    type: text
+  - id: classification
+    label: "Classification"
+    type: text
+
+custom_finding_fields:
+  - id: owasp_category
+    label: "OWASP Category"
+    type: text
+  - id: cve_id
+    label: "CVE ID"
+    type: text

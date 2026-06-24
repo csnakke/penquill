@@ -1,0 +1,46 @@
+name: "Default DOCX Report"
+description: "Standard penetration test report with cover page, executive summary, findings table, and appendix"
+version: "1.0.0"
+format: "docx"
+template_file: "template.docx"
+
+custom_project_fields:
+  - id: document_version
+    label: "Document Version"
+    type: text
+    required: false
+  - id: reference_number
+    label: "Reference Number"
+    type: text
+    required: false
+  - id: classification
+    label: "Classification"
+    type: select
+    options: ["CONFIDENTIAL", "RESTRICTED", "INTERNAL", "PUBLIC"]
+    required: false
+  - id: technical_contact
+    label: "Technical Contact"
+    type: text
+    required: false
+
+custom_finding_fields:
+  - id: owasp_category
+    label: "OWASP Category"
+    type: text
+    required: false
+  - id: cve_id
+    label: "CVE ID"
+    type: text
+    required: false
+  - id: ease_of_exploitation
+    label: "Ease of Exploitation"
+    type: select
+    options: ["Easy", "Moderate", "Difficult"]
+    required: false
+
+severity_scheme:
+  - { id: critical, label: "Critical", color: "#dc2626" }
+  - { id: high,     label: "High",     color: "#ea580c" }
+  - { id: medium,   label: "Medium",   color: "#ca8a04" }
+  - { id: low,      label: "Low",      color: "#16a34a" }
+  - { id: info,     label: "Info",     color: "#0284c7" }

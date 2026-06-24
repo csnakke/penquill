@@ -1,0 +1,37 @@
+name: "Default PDF Report"
+description: "Polished HTML/CSS PDF report with cover, table of contents, findings, and executive summary"
+version: "1.0.0"
+format: "pdf"
+template_file: "report.html"
+
+custom_project_fields:
+  - id: document_version
+    label: "Document Version"
+    type: text
+    required: false
+  - id: reference_number
+    label: "Reference Number"
+    type: text
+    required: false
+  - id: classification
+    label: "Classification"
+    type: select
+    options: ["CONFIDENTIAL", "RESTRICTED", "INTERNAL", "PUBLIC"]
+    required: false
+
+custom_finding_fields:
+  - id: owasp_category
+    label: "OWASP Category"
+    type: text
+    required: false
+  - id: cve_id
+    label: "CVE ID"
+    type: text
+    required: false
+
+severity_scheme:
+  - { id: critical, label: "Critical", color: "#dc2626" }
+  - { id: high,     label: "High",     color: "#ea580c" }
+  - { id: medium,   label: "Medium",   color: "#ca8a04" }
+  - { id: low,      label: "Low",      color: "#16a34a" }
+  - { id: info,     label: "Info",     color: "#0284c7" }

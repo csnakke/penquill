@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-50 text-gray-900;
+}
+
+.prose {
+  @apply max-w-none;
+}
+
+/* TipTap editor styles */
+.ProseMirror {
+  @apply min-h-[120px] p-3 outline-none;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  @apply text-gray-400 pointer-events-none;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+}
+
+.ProseMirror h1 { @apply text-2xl font-bold mb-2; }
+.ProseMirror h2 { @apply text-xl font-bold mb-2; }
+.ProseMirror h3 { @apply text-lg font-bold mb-1; }
+.ProseMirror ul { @apply list-disc pl-6 mb-2; }
+.ProseMirror ol { @apply list-decimal pl-6 mb-2; }
+.ProseMirror code { @apply bg-gray-100 px-1 rounded text-sm font-mono; }
+.ProseMirror pre { @apply bg-gray-900 text-gray-100 p-3 rounded mb-2 overflow-x-auto; }
+.ProseMirror pre code { @apply bg-transparent text-gray-100; }
+.ProseMirror blockquote { @apply border-l-4 border-gray-300 pl-4 italic text-gray-600; }
+.ProseMirror a { @apply text-blue-600 underline; }
+.ProseMirror table { @apply border-collapse w-full mb-2; }
+.ProseMirror table th { @apply border border-gray-300 bg-gray-100 p-2 font-semibold text-left; }
+.ProseMirror table td { @apply border border-gray-300 p-2; }

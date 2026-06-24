@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ project.name }} — Penetration Test Report</title>
+  <link rel="stylesheet" href="report.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     COVER PAGE
+════════════════════════════════════════════════════════════ -->
+<div class="cover">
+  {% if branding.logo %}
+  <img class="cover-logo" src="{{ branding.logo }}" alt="Logo" />
+  {% endif %}
+
+  <div class="cover-classification">{{ project.custom.classification or '' }}</div>
+
+  <div class="cover-body">
+    <h1 class="cover-title">Penetration Test Report</h1>
+    <h2 class="cover-subtitle">{{ project.name }}</h2>
+
+    <table class="cover-meta">
+      <tr><td>Client</td><td>{{ project.client_name or '—' }}</td></tr>
+      <tr><td>Prepared by</td><td>{{ branding.footer_text or 'Security Team' }}</td></tr>
+      {% if project.start_date %}
+      <tr><td>Test Period</td><td>{{ project.start_date }} – {{ project.end_date or 'Ongoing' }}</td></tr>
+      {% endif %}
+      {% if project.custom.reference_number %}
+      <tr><td>Reference</td><td>{{ project.custom.reference_number }}</td></tr>
+      {% endif %}
+      {% if project.custom.document_version %}
+      <tr><td>Version</td><td>{{ project.custom.document_version }}</td></tr>
+      {% endif %}
+      <tr><td>Status</td><td>{{ project.status | title }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TABLE OF CONTENTS
+════════════════════════════════════════════════════════════ -->
+<div class="toc-page">
+  <h2 class="section-heading">Table of Contents</h2>
+  <ol class="toc">
+    <li><a href="#executive-summary">Executive Summary</a></li>
+    <li><a href="#scope">Scope &amp; Methodology</a></li>
+    <li><a href="#findings-summary">Findings Summary</a></li>
+    <li>
+      <a href="#findings-detail">Detailed Findings</a>
+      {% if findings %}
+      <ol class="toc-sub">
+        {% for finding in findings %}
+        <li><a href="#finding-{{ loop.index }}">{{ loop.index }}. {{ finding.title }}</a></li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+    </li>
+    <li><a href="#appendix">Appendix</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     EXECUTIVE SUMMARY
+════════════════════════════════════════════════════════════ -->
+<section id="executive-summary">
+  <h2 class="section-heading">1. Executive Summary</h2>
+
+  <div class="severity-counts">
+    <div class="sev-box critical">
+      <div class="sev-count">{{ counts.critical }}</div>
+      <div class="sev-label">Critical</div>
+    </div>
+    <div class="sev-box high">
+      <div class="sev-count">{{ counts.high }}</div>
+      <div class="sev-label">High</div>
+    </div>
+    <div class="sev-box medium">
+      <div class="sev-count">{{ counts.medium }}</div>
+      <div class="sev-label">Medium</div>
+    </div>
+    <div class="sev-box low">
+      <div class="sev-count">{{ counts.low }}</div>
+      <div class="sev-label">Low</div>
+    </div>
+    <div class="sev-box info">
+      <div class="sev-count">{{ counts.info }}</div>
+      <div class="sev-label">Info</div>
+    </div>
+  </div>
+
+  {% if project.executive_summary %}
+  <div class="prose">{{ project.executive_summary | markdown }}</div>
+  {% else %}
+  <p class="placeholder-text">No executive summary provided.</p>
+  {% endif %}
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCOPE & METHODOLOGY
+════════════════════════════════════════════════════════════ -->
+<section id="scope">
+  <h2 class="section-heading">2. Scope &amp; Methodology</h2>
+
+  {% if project.scope %}
+  <h3>Scope</h3>
+  <div class="prose">{{ project.scope | markdown }}</div>
+  {% endif %}
+
+  {% if project.methodology %}
+  <h3>Methodology</h3>
+  <div class="prose">{{ project.methodology | markdown }}</div>
+  {% endif %}
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FINDINGS SUMMARY TABLE
+════════════════════════════════════════════════════════════ -->
+<section id="findings-summary">
+  <h2 class="section-heading">3. Findings Summary</h2>
+
+  {% if findings %}
+  <table class="findings-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Title</th>
+        <th>Severity</th>
+        <th>CVSS</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for finding in findings %}
+      <tr>
+        <td class="center">{{ loop.index }}</td>
+        <td>{{ finding.title }}</td>
+        <td class="center">
+          <span class="severity-badge" style="background-color:{{ finding.severity_color }}">
+            {{ finding.severity_label }}
+          </span>
+        </td>
+        <td class="center">{{ finding.cvss_score or '—' }}</td>
+        <td class="center">{{ finding.status | title }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="placeholder-text">No findings recorded for this project.</p>
+  {% endif %}
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     DETAILED FINDINGS
+════════════════════════════════════════════════════════════ -->
+<section id="findings-detail">
+  <h2 class="section-heading">4. Detailed Findings</h2>
+
+  {% for finding in findings %}
+  <div class="finding-card" id="finding-{{ loop.index }}">
+    <div class="finding-header" style="border-left-color:{{ finding.severity_color }}">
+      <div class="finding-number">Finding {{ loop.index }}</div>
+      <h3 class="finding-title">{{ finding.title }}</h3>
+      <div class="finding-meta">
+        <span class="severity-badge" style="background-color:{{ finding.severity_color }}">
+          {{ finding.severity_label }}
+        </span>
+        {% if finding.cvss_score %}
+        <span class="cvss-score">CVSS {{ finding.cvss_score }}</span>
+        {% endif %}
+        {% if finding.custom.owasp_category %}
+        <span class="meta-tag">{{ finding.custom.owasp_category }}</span>
+        {% endif %}
+        {% if finding.custom.cve_id %}
+        <span class="meta-tag">{{ finding.custom.cve_id }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if finding.affected_assets %}
+    <div class="finding-section">
+      <h4>Affected Assets</h4>
+      <ul class="asset-list">
+        {% for asset in finding.affected_assets %}
+        <li><code>{{ asset }}</code></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if finding.description %}
+    <div class="finding-section">
+      <h4>Description</h4>
+      <div class="prose">{{ finding.description | markdown }}</div>
+    </div>
+    {% endif %}
+
+    {% if finding.impact %}
+    <div class="finding-section">
+      <h4>Impact</h4>
+      <div class="prose">{{ finding.impact | markdown }}</div>
+    </div>
+    {% endif %}
+
+    {% if finding.steps_to_reproduce %}
+    <div class="finding-section">
+      <h4>Steps to Reproduce</h4>
+      <div class="prose">{{ finding.steps_to_reproduce | markdown }}</div>
+    </div>
+    {% endif %}
+
+    {% if finding.screenshots %}
+    <div class="finding-section">
+      <h4>Evidence</h4>
+      {% for screenshot in finding.screenshots %}
+      {% if screenshot.base64 %}
+      <figure class="screenshot">
+        <img src="{{ screenshot.base64 }}" alt="{{ screenshot.caption or 'Screenshot' }}" />
+        {% if screenshot.caption %}<figcaption>{{ screenshot.caption }}</figcaption>{% endif %}
+      </figure>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if finding.recommendation %}
+    <div class="finding-section recommendation">
+      <h4>Recommendation</h4>
+      <div class="prose">{{ finding.recommendation | markdown }}</div>
+    </div>
+    {% endif %}
+
+    {% if finding.references %}
+    <div class="finding-section">
+      <h4>References</h4>
+      <div class="prose">{{ finding.references | markdown }}</div>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APPENDIX
+════════════════════════════════════════════════════════════ -->
+<section id="appendix">
+  <h2 class="section-heading">5. Appendix</h2>
+
+  <h3>Severity Rating Definitions</h3>
+  <table class="definitions-table">
+    <thead>
+      <tr><th>Severity</th><th>CVSS Range</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#dc2626">Critical</span></td>
+        <td>9.0 – 10.0</td>
+        <td>Immediate exploitation possible; severe business impact.</td>
+      </tr>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#ea580c">High</span></td>
+        <td>7.0 – 8.9</td>
+        <td>Significant risk; exploitation likely without remediation.</td>
+      </tr>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#ca8a04">Medium</span></td>
+        <td>4.0 – 6.9</td>
+        <td>Moderate risk; exploitation possible under certain conditions.</td>
+      </tr>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#16a34a">Low</span></td>
+        <td>0.1 – 3.9</td>
+        <td>Limited impact; exploitation difficult or requires local access.</td>
+      </tr>
+      <tr>
+        <td><span class="severity-badge" style="background-color:#0284c7">Info</span></td>
+        <td>N/A</td>
+        <td>Informational findings with no direct risk but worth noting.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Document Control</h3>
+  <table class="definitions-table">
+    <thead>
+      <tr><th>Field</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Report Date</td><td>{{ now }}</td></tr>
+      <tr><td>Prepared By</td><td>{{ branding.footer_text or '—' }}</td></tr>
+      <tr><td>Total Findings</td><td>{{ counts.total }}</td></tr>
+      {% if project.custom.classification %}
+      <tr><td>Classification</td><td>{{ project.custom.classification }}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>
